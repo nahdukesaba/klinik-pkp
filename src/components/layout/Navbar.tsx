@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { LogIn, LogOut, Menu, X } from "lucide-react";
+import { LogIn, LogOut, Menu, UserRound, X } from "lucide-react";
 
 import {
   isMenuItemActive,
@@ -32,11 +32,24 @@ interface NavbarContentProps {
   pathname: string;
 }
 
+const configuredSsoBaseUrl = String(
+  process.env.NEXT_PUBLIC_SSO_BASE_URL ?? "",
+).trim().replace(/\/+$/, "");
+
+function resolveSsoBaseUrl() {
+  if (configuredSsoBaseUrl) return configuredSsoBaseUrl;
+  if (window.location.hostname.endsWith("bp3kpsumatera2.com")) {
+    return "https://sso.bp3kpsumatera2.com";
+  }
+  return "http://localhost:8082";
+}
+
 function NavbarContent({ pathname }: NavbarContentProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const profileHref = `${configuredSsoBaseUrl || "http://localhost:8082"}/profile`;
 
   useEffect(() => {
     let cancelled = false;
@@ -142,6 +155,17 @@ function NavbarContent({ pathname }: NavbarContentProps) {
             </Link>
             {isAuthenticated ? (
               <>
+                <Link
+                  href={profileHref}
+                  onClick={(event) => {
+                    event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
+                  title="Profil & Data Pegawai"
+                >
+                  <UserRound className="h-5 w-5" />
+                  <span className="hidden xl:inline">Profil & Data Pegawai</span>
+                </Link>
                 <AppLauncher />
                 <button
                   type="button"
@@ -210,19 +234,32 @@ function NavbarContent({ pathname }: NavbarContentProps) {
                   Hubungi Kami
                 </Link>
                 {isAuthenticated ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      void handleLogout();
-                    }}
-                    disabled={isLoggingOut}
-                    className="flex items-center justify-center rounded-lg border border-border bg-secondary p-3 text-secondary-foreground transition-colors hover:bg-secondary/80 disabled:cursor-not-allowed disabled:opacity-60"
-                    title="Keluar"
-                    aria-label="Keluar"
-                  >
-                    <LogOut className="w-5 h-5" />
-                  </button>
+                  <>
+                    <Link
+                      href={profileHref}
+                      onClick={(event) => {
+                        event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-secondary p-3 font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
+                    >
+                      <UserRound className="h-5 w-5" />
+                      Profil & Data Pegawai
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        void handleLogout();
+                      }}
+                      disabled={isLoggingOut}
+                      className="flex items-center justify-center rounded-lg border border-border bg-secondary p-3 text-secondary-foreground transition-colors hover:bg-secondary/80 disabled:cursor-not-allowed disabled:opacity-60"
+                      title="Keluar"
+                      aria-label="Keluar"
+                    >
+                      <LogOut className="w-5 h-5" />
+                    </button>
+                  </>
                 ) : (
                   <Link
                     href="/login"

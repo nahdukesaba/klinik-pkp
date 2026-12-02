@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw, Users } from "lucide-react";
+import { ExternalLink, RefreshCw, Users } from "lucide-react";
 
 import {
   AdminAccessDenied,
@@ -20,6 +20,18 @@ import { Button } from "@/components/ui/button";
 import { useAdminUsersPage } from "@/hooks/admin/use-admin-users-page";
 import { formatDateId } from "@/lib/date";
 import type { AdminDirectoryUser, AuditEntry } from "@/types/admin";
+
+const configuredSsoBaseUrl = String(
+  process.env.NEXT_PUBLIC_SSO_BASE_URL ?? "",
+).trim().replace(/\/+$/, "");
+
+function resolveSsoBaseUrl() {
+  if (configuredSsoBaseUrl) return configuredSsoBaseUrl;
+  if (window.location.hostname.endsWith("bp3kpsumatera2.com")) {
+    return "https://sso.bp3kpsumatera2.com";
+  }
+  return "http://localhost:8082";
+}
 
 function formatTimestamp(value?: string) {
   if (!value) {
@@ -163,6 +175,9 @@ export default function AdminUsersPage() {
     handleSearchChange,
     resetFilters,
   } = useAdminUsersPage();
+  const activeFormFields = editingUser
+    ? formFields.filter((field) => field.name === "role" || field.name === "status")
+    : formFields;
 
   if (!canManage) {
     return (
@@ -179,17 +194,30 @@ export default function AdminUsersPage() {
         createLabel="Tambah User"
         onCreate={openCreateDialog}
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void refreshUsers()}
-            disabled={usersQuery.isFetching}
-          >
-            <RefreshCw
-              className={usersQuery.isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"}
-            />
-            Muat Ulang
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <a
+                href={`${configuredSsoBaseUrl || "http://localhost:8082"}/admin/sso`}
+                onClick={(event) => {
+                  event.currentTarget.href = `${resolveSsoBaseUrl()}/admin/sso`;
+                }}
+              >
+                <ExternalLink className="h-4 w-4" />
+                Ubah Data Pegawai di SSO
+              </a>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void refreshUsers()}
+              disabled={usersQuery.isFetching}
+            >
+              <RefreshCw
+                className={usersQuery.isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"}
+              />
+              Muat Ulang
+            </Button>
+          </>
         }
       />
 
@@ -264,16 +292,18 @@ export default function AdminUsersPage() {
       <AdminFormDialog
         open={formOpen}
         onOpenChange={handleFormOpenChange}
-        title={editingUser ? "Edit User" : "Tambah User"}
+        title={editingUser ? "Edit Akses Klinik" : "Tambah User"}
         description={
           editingUser
-            ? "Perbarui profil pegawai, role, dan status membership Klinik. Email login tetap read-only."
+            ? "Perbarui role dan status membership Klinik. Ubah profil pegawai melalui Central SSO."
             : "Buat atau gunakan kembali identitas Central, lalu tetapkan akses Klinik. Supabase menangani undangan dan password."
         }
-        fields={formFields}
+        fields={activeFormFields}
         initialValues={initialValues}
-        onSubmit={handleSubmit}
-        submitLabel={editingUser ? "Simpan Perubahan" : "Tambah User"}
+        onSubmit={(values) =>
+          handleSubmit(editingUser ? { ...initialValues, ...values } : values)
+        }
+        submitLabel={editingUser ? "Simpan Akses" : "Tambah User"}
         isLoading={isSaving}
         errors={formErrors}
       />

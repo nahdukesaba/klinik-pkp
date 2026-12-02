@@ -9,9 +9,10 @@
 
 import { useState } from "react";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, UserRound } from "lucide-react";
 
 import { AppLauncher } from "@/components/shared/AppLauncher";
 import ThemeToggle from "@/components/shared/ThemeToggle";
@@ -47,6 +48,18 @@ const breadcrumbLabels: Record<string, string> = {
   edit: "Edit",
 };
 
+const configuredSsoBaseUrl = String(
+  process.env.NEXT_PUBLIC_SSO_BASE_URL ?? "",
+).trim().replace(/\/+$/, "");
+
+function resolveSsoBaseUrl() {
+  if (configuredSsoBaseUrl) return configuredSsoBaseUrl;
+  if (window.location.hostname.endsWith("bp3kpsumatera2.com")) {
+    return "https://sso.bp3kpsumatera2.com";
+  }
+  return "http://localhost:8082";
+}
+
 function getAdminBreadcrumbs(pathname: string): AdminBreadcrumb[] {
   const segments = pathname.split("/").filter(Boolean);
   const breadcrumbs: AdminBreadcrumb[] = [];
@@ -81,6 +94,7 @@ export function AdminTopbar({
     open: false,
     pathname: "",
   });
+  const profileHref = `${configuredSsoBaseUrl || "http://localhost:8082"}/profile`;
   const breadcrumbs = getAdminBreadcrumbs(pathname);
   const currentPage = breadcrumbs[breadcrumbs.length - 1]?.label || "Dashboard";
   const profileOpen =
@@ -216,6 +230,17 @@ export function AdminTopbar({
               </span>
             </div>
             <div className="py-1">
+              <Link
+                href={profileHref}
+                onClick={(event) => {
+                  event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
+                  closeProfileMenu();
+                }}
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
+              >
+                <UserRound className="h-4 w-4" />
+                Profil & Data Pegawai
+              </Link>
               <button
                 type="button"
                 onClick={() => {

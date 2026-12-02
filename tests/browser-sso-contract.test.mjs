@@ -355,6 +355,18 @@ test("public Navbar uses session status and contextual logout for every role", (
   assert.match(source, /isAuthenticated/);
   assert.doesNotMatch(source, /role\s*===\s*["']admin["']/);
   assert.doesNotMatch(source, /localStorage|sessionStorage/);
+  assert.match(source, /Profil & Data Pegawai/);
+  assert.match(source, /\/profile\?return_to=/);
+});
+
+test("app switcher proxy forwards Central profile completion fields", () => {
+  const source = readFileSync(
+    join(process.cwd(), "src/app/api/auth/apps/route.ts"),
+    "utf8",
+  );
+
+  assert.match(source, /profileComplete/);
+  assert.match(source, /completeProfileUrl/);
 });
 
 test("session bootstrap exposes canonical fields without token material", () => {
@@ -437,6 +449,21 @@ test("admin UI renders canonical membership states and disable semantics", () =>
   assert.match(hook, /Nonaktifkan akses Klinik/);
   assert.match(hook, /appUserId/);
   assert.doesNotMatch(hook, /isActive/);
+
+  const page = readFileSync(
+    join(process.cwd(), "src/components/admin/pages/AdminUsersPage.tsx"),
+    "utf8",
+  );
+  assert.match(page, /field\.name === "role" \|\| field\.name === "status"/);
+  assert.match(page, /\/admin\/sso/);
+  assert.match(page, /Ubah Data Pegawai di SSO/);
+
+  const topbar = readFileSync(
+    join(process.cwd(), "src/components/admin/AdminTopbar.tsx"),
+    "utf8",
+  );
+  assert.match(topbar, /Profil & Data Pegawai/);
+  assert.match(topbar, /\/profile\?return_to=/);
 });
 
 function listClientSourceFiles(directory) {

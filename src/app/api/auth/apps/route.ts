@@ -47,12 +47,20 @@ export async function GET() {
       if (response.ok) {
         const payload = (await response.json().catch(() => null)) as {
           defaultLogoUrl?: string;
+          profileComplete?: boolean;
+          completeProfileUrl?: string;
           apps?: unknown[];
         } | null;
         return NextResponse.json(
           {
             ssoBaseUrl: ssoBase,
             defaultLogoUrl: payload?.defaultLogoUrl || defaultLogoUrl,
+            profileComplete:
+              typeof payload?.profileComplete === "boolean"
+                ? payload.profileComplete
+                : null,
+            completeProfileUrl:
+              payload?.completeProfileUrl || "/lengkapi-data",
             apps: Array.isArray(payload?.apps) ? payload.apps : [],
           },
           { headers: { "Cache-Control": "no-store" } },

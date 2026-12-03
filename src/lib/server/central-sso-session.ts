@@ -19,10 +19,11 @@ export async function isCentralSsoSessionActive(
   if (!baseUrl || !secret || secret.length < 32) {
     return false;
   }
+  const serverBaseUrl = baseUrl.replace(/^http:\/\/localhost(?=[:/]|$)/i, "http://127.0.0.1");
 
   try {
     const response = await fetch(
-      buildTrustedServiceUrl(baseUrl, "api/v1/auth/sso/introspect"),
+      buildTrustedServiceUrl(serverBaseUrl, "api/v1/auth/sso/introspect"),
       {
         method: "POST",
         headers: {

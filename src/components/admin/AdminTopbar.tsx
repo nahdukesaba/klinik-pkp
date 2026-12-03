@@ -9,10 +9,9 @@
 
 import { useState } from "react";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, UserRound } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, KeyRound, LogOut, Menu, UserPen } from "lucide-react";
 
 import { AppLauncher } from "@/components/shared/AppLauncher";
 import ThemeToggle from "@/components/shared/ThemeToggle";
@@ -94,6 +93,7 @@ export function AdminTopbar({
     open: false,
     pathname: "",
   });
+  const personalDataHref = `${configuredSsoBaseUrl || "http://localhost:8082"}/lengkapi-data`;
   const profileHref = `${configuredSsoBaseUrl || "http://localhost:8082"}/profile`;
   const breadcrumbs = getAdminBreadcrumbs(pathname);
   const currentPage = breadcrumbs[breadcrumbs.length - 1]?.label || "Dashboard";
@@ -230,7 +230,18 @@ export function AdminTopbar({
               </span>
             </div>
             <div className="py-1">
-              <Link
+              <a
+                href={personalDataHref}
+                onClick={(event) => {
+                  event.currentTarget.href = `${resolveSsoBaseUrl()}/lengkapi-data?return_to=${encodeURIComponent(window.location.href)}`;
+                  closeProfileMenu();
+                }}
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
+              >
+                <UserPen className="h-4 w-4" />
+                Ubah Data Diri
+              </a>
+              <a
                 href={profileHref}
                 onClick={(event) => {
                   event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
@@ -238,9 +249,9 @@ export function AdminTopbar({
                 }}
                 className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
               >
-                <UserRound className="h-4 w-4" />
-                Profil & Data Pegawai
-              </Link>
+                <KeyRound className="h-4 w-4" />
+                Ubah Email dan Password
+              </a>
               <button
                 type="button"
                 onClick={() => {

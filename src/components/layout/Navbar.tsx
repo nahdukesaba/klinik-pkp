@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { LogIn, LogOut, Menu, UserRound, X } from "lucide-react";
+import { KeyRound, LogIn, LogOut, Menu, UserPen, UserRound, X } from "lucide-react";
 
 import {
   isMenuItemActive,
@@ -18,6 +18,7 @@ import {
 } from "@/components/layout/navbar-menu";
 import { AppLauncher } from "@/components/shared/AppLauncher";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { resolveContextualLogoutDestination } from "@/lib/auth/browser-sso-contract";
 import { HUBUNGI_KAMI_HREF } from "@/lib/constants";
 import { logoutAdminSession } from "@/services/auth.service";
@@ -47,8 +48,10 @@ function resolveSsoBaseUrl() {
 function NavbarContent({ pathname }: NavbarContentProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const personalDataHref = `${configuredSsoBaseUrl || "http://localhost:8082"}/lengkapi-data`;
   const profileHref = `${configuredSsoBaseUrl || "http://localhost:8082"}/profile`;
 
   useEffect(() => {
@@ -155,17 +158,47 @@ function NavbarContent({ pathname }: NavbarContentProps) {
             </Link>
             {isAuthenticated ? (
               <>
-                <Link
-                  href={profileHref}
-                  onClick={(event) => {
-                    event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
-                  }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
-                  title="Profil & Data Pegawai"
-                >
-                  <UserRound className="h-5 w-5" />
-                  <span className="hidden xl:inline">Profil & Data Pegawai</span>
-                </Link>
+                <Popover open={isProfileMenuOpen} onOpenChange={setIsProfileMenuOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
+                      title="Menu Akun"
+                      aria-label="Menu Akun"
+                    >
+                      <UserRound className="h-5 w-5" />
+                      <span className="hidden xl:inline">Akun</span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="end"
+                    sideOffset={8}
+                    className="w-60 overflow-hidden rounded-xl border border-border bg-popover p-1 shadow-xl"
+                  >
+                    <a
+                      href={personalDataHref}
+                      onClick={(event) => {
+                        event.currentTarget.href = `${resolveSsoBaseUrl()}/lengkapi-data?return_to=${encodeURIComponent(window.location.href)}`;
+                        setIsProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
+                    >
+                      <UserPen className="h-4 w-4" />
+                      Ubah Data Diri
+                    </a>
+                    <a
+                      href={profileHref}
+                      onClick={(event) => {
+                        event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
+                        setIsProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted"
+                    >
+                      <KeyRound className="h-4 w-4" />
+                      Ubah Email dan Password
+                    </a>
+                  </PopoverContent>
+                </Popover>
                 <AppLauncher />
                 <button
                   type="button"
@@ -235,7 +268,18 @@ function NavbarContent({ pathname }: NavbarContentProps) {
                 </Link>
                 {isAuthenticated ? (
                   <>
-                    <Link
+                    <a
+                      href={personalDataHref}
+                      onClick={(event) => {
+                        event.currentTarget.href = `${resolveSsoBaseUrl()}/lengkapi-data?return_to=${encodeURIComponent(window.location.href)}`;
+                        setIsMobileMenuOpen(false);
+                      }}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-secondary p-3 font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
+                    >
+                      <UserPen className="h-5 w-5" />
+                      Ubah Data Diri
+                    </a>
+                    <a
                       href={profileHref}
                       onClick={(event) => {
                         event.currentTarget.href = `${resolveSsoBaseUrl()}/profile?return_to=${encodeURIComponent(window.location.href)}`;
@@ -243,9 +287,9 @@ function NavbarContent({ pathname }: NavbarContentProps) {
                       }}
                       className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-border bg-secondary p-3 font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80"
                     >
-                      <UserRound className="h-5 w-5" />
-                      Profil & Data Pegawai
-                    </Link>
+                      <KeyRound className="h-5 w-5" />
+                      Ubah Email dan Password
+                    </a>
                     <button
                       type="button"
                       onClick={() => {

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { BACKEND_ACCESS_COOKIE_NAME } from "@/lib/auth";
+import { AUTH_COOKIE_NAME, BACKEND_ACCESS_COOKIE_NAME, verifyToken } from "@/lib/auth";
 import { buildTrustedServiceUrl } from "@/lib/auth/browser-sso-contract";
 import {
   clearAuthenticatedSessionCookies,
@@ -26,20 +26,29 @@ export async function GET() {
   }
 
   const ssoBase = (process.env.SSO_BASE_URL?.trim() || "http://localhost:8082").replace(/\/+$/, "");
+  const serverSsoBase = ssoBase.replace(/^http:\/\/localhost(?=[:/]|$)/i, "http://127.0.0.1");
   const defaultLogoUrl = `${ssoBase}/widget/default-logo.png`;
   const cookieStore = await cookies();
   const backendToken = cookieStore.get(BACKEND_ACCESS_COOKIE_NAME)?.value?.trim();
+  const ssoBrowserCookie = cookieStore.get("balai_sso_session")?.value?.trim();
+  const localToken = cookieStore.get(AUTH_COOKIE_NAME)?.value?.trim();
+  const localPayload = localToken ? await verifyToken(localToken) : null;
+  const sessionId =
+    user.ssoSessionId ||
+    (typeof localPayload?.iat === "number"
+      ? `direct:${user.appUserId}:${localPayload.iat}`
+      : user.appUserId);
 
-  if (backendToken) {
+  if (backendToken || ssoBrowserCookie) {
     try {
+      const headers: Record<string, string> = { Accept: "application/json" };
+      if (backendToken) headers.Authorization = `Bearer ${backendToken}`;
+      if (ssoBrowserCookie) headers.Cookie = `balai_sso_session=${ssoBrowserCookie}`;
       const response = await fetch(
-        buildTrustedServiceUrl(ssoBase, "api/v1/auth/apps"),
+        buildTrustedServiceUrl(serverSsoBase, "api/v1/auth/apps"),
         {
           method: "GET",
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${backendToken}`,
-          },
+          headers,
           cache: "no-store",
           signal: AbortSignal.timeout(5_000),
         },
@@ -55,6 +64,7 @@ export async function GET() {
           {
             ssoBaseUrl: ssoBase,
             defaultLogoUrl: payload?.defaultLogoUrl || defaultLogoUrl,
+            sid: sessionId,
             profileComplete:
               typeof payload?.profileComplete === "boolean"
                 ? payload.profileComplete
@@ -75,6 +85,7 @@ export async function GET() {
     {
       ssoBaseUrl: ssoBase,
       defaultLogoUrl,
+      sid: sessionId,
       apps: [],
     },
     { headers: { "Cache-Control": "no-store" } },

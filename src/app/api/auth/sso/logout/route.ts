@@ -7,6 +7,6 @@ export async function GET(request: Request) {
     const cancelReturn = new URL(request.url).searchParams.get("cancel_return") ?? undefined;
     return NextResponse.redirect(getKlinikBrowserSsoLogoutUrl(cancelReturn), 307);
   } catch {
-    return NextResponse.redirect(new URL("/login", request.url), 307);
+    return NextResponse.redirect(new URL("/", request.url), 307);
   }
 }

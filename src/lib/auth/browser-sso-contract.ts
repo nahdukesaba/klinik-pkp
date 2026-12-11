@@ -80,7 +80,7 @@ export function resolveContextualLogoutDestination(
   returnTo?: string,
 ) {
   if (!centralLogoutRequired) {
-    return "/login";
+    return "/";
   }
   if (
     returnTo &&

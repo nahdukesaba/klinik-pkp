@@ -136,8 +136,8 @@ test("access outcome paths are finite and user friendly", () => {
 });
 
 test("direct logout stays local and SSO logout uses trusted bridge", () => {
-  assert.equal(resolveContextualLogoutDestination(false), "/login");
-  assert.equal(resolveContextualLogoutDestination(false, "/admin/users?page=2"), "/login");
+  assert.equal(resolveContextualLogoutDestination(false), "/");
+  assert.equal(resolveContextualLogoutDestination(false, "/admin/users?page=2"), "/");
   assert.equal(
     resolveContextualLogoutDestination(true),
     "/api/auth/sso/logout",

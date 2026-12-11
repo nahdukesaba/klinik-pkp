@@ -16,6 +16,7 @@ import {
 
 import { AdminAccessDenied, AdminErrorAlert, AdminPageHeader } from "@/components/admin";
 import { useAdminAuth } from "@/components/admin/AdminAuthGuard";
+import { VisitorTrendChart } from "@/components/admin/VisitorTrendChart";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -156,11 +157,6 @@ export default function AdminAnalyticsPage() {
     );
   }, [data?.pages, search]);
 
-  const maxDailyVisits = useMemo(() => {
-    if (!data?.dailyTrend?.length) return 1;
-    return Math.max(1, ...data.dailyTrend.map((d) => d.visits));
-  }, [data?.dailyTrend]);
-
   const totalDeviceVisits = useMemo(() => {
     if (!data?.devices?.length) return 0;
     return data.devices.reduce((acc, item) => acc + item.visits, 0);
@@ -293,58 +289,15 @@ export default function AdminAnalyticsPage() {
       {/* Daily Trend + Device Breakdown */}
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm lg:col-span-2">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">
-                Tren Kunjungan Harian
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Jumlah page view per hari dalam {days} hari terakhir
-              </p>
-            </div>
-          </div>
-
           {loading && !data ? (
-            <Skeleton className="h-44 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
           ) : data?.dailyTrend?.length ? (
-            <div className="flex h-44 items-end gap-1 overflow-x-auto pt-4">
-              {data.dailyTrend.map((item) => {
-                const pct = Math.max(
-                  item.visits > 0 ? 6 : 2,
-                  Math.round((item.visits / maxDailyVisits) * 100)
-                );
-                return (
-                  <div
-                    key={item.date}
-                    className="group flex min-w-[10px] flex-1 flex-col items-center justify-end gap-1.5"
-                    title={`${item.date}: ${item.visits} kunjungan (${item.uniqueVisitors} unik)`}
-                  >
-                    <div className="flex h-36 w-full items-end justify-center">
-                      <div
-                        className={`w-full max-w-[20px] rounded-t-md transition-all ${
-                          item.visits > 0
-                            ? "bg-primary/80 group-hover:bg-primary"
-                            : "bg-muted/50"
-                        }`}
-                        style={{ height: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <VisitorTrendChart data={data.dailyTrend} days={days} />
           ) : (
-            <div className="flex h-44 items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-56 items-center justify-center text-sm text-muted-foreground">
               Belum ada data kunjungan harian.
             </div>
           )}
-
-          {data?.dailyTrend?.length ? (
-            <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>{data.dailyTrend[0]?.date}</span>
-              <span>{data.dailyTrend[data.dailyTrend.length - 1]?.date}</span>
-            </div>
-          ) : null}
         </section>
 
         <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">

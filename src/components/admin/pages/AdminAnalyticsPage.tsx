@@ -130,7 +130,8 @@ export default function AdminAnalyticsPage() {
           "Gagal memuat analitik visitor.";
         throw new Error(errMsg);
       }
-      setData(json as AnalyticsSummary);
+      const summary = (json?.data ?? json) as AnalyticsSummary;
+      setData(summary);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat analitik visitor.");
     } finally {

@@ -123,7 +123,12 @@ export default function AdminAnalyticsPage() {
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(json?.message || json?.error || "Gagal memuat analitik visitor.");
+        const errMsg =
+          (typeof json?.message === "string" && json.message) ||
+          (typeof json?.error === "string" && json.error) ||
+          (typeof json?.error?.message === "string" && json.error.message) ||
+          "Gagal memuat analitik visitor.";
+        throw new Error(errMsg);
       }
       setData(json as AnalyticsSummary);
     } catch (err) {

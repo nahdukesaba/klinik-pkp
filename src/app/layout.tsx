@@ -4,6 +4,7 @@ import { ConfirmDialogProvider } from "@/components/providers/ConfirmDialogProvi
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { UiInteractivityGuard } from "@/components/providers/UiInteractivityGuard";
+import { VisitorTracker } from "@/components/shared/VisitorTracker";
 import WhatsAppFloatingButton from "@/components/shared/WhatsAppFloatingButton";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -51,6 +52,7 @@ export default async function RootLayout({
             <ConfirmDialogProvider>
               <TooltipProvider>
                 <UiInteractivityGuard />
+                <VisitorTracker />
                 {children}
                 <WhatsAppFloatingButton />
                 <Toaster />

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import {
+  BarChart3,
   Building2,
   HandCoins,
   HelpCircle,
@@ -39,6 +40,12 @@ const adminNavItems: AdminNavItem[] = [
     label: "Dashboard",
     href: "/admin",
     icon: <LayoutDashboard className="h-5 w-5" />,
+  },
+  {
+    label: "Analitik Visitor",
+    href: "/admin/analytics",
+    icon: <BarChart3 className="h-5 w-5" />,
+    roles: ADMIN_ONLY_ROLES,
   },
   {
     label: "Sosialisasi",
